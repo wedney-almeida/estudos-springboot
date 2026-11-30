@@ -47,6 +47,20 @@ public class PersonServices {
         return peopleWithLinks;
     }
 
+    public Page<PersonDTO> findByName(String firstName, Pageable pageable){
+
+        logger.info("Finding People by namee");
+
+        var people = repository.findPeopleByName(firstName, pageable);
+
+        var peopleWithLinks = people.map(person -> {
+            var dto = parseObject(person, PersonDTO.class);
+            return dto;
+        });
+
+        return peopleWithLinks;
+    }
+
     public PersonDTO findById(Long id){
 
         logger.info("Finding one Person!");
