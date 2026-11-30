@@ -7,15 +7,19 @@ import com.fasterxml.jackson.databind.ser.impl.SimpleBeanPropertyFilter;
 import com.fasterxml.jackson.databind.ser.impl.SimpleFilterProvider;
 import com.wedneyalmeida.springboot.config.TestConfigs;
 import com.wedneyalmeida.springboot.data.dto.v1.PersonDTO;
+import com.wedneyalmeida.springboot.integrationtests.dto.wrappers.PersonEmbededDTO;
+import com.wedneyalmeida.springboot.integrationtests.dto.wrappers.WrapperPersonDTO;
 import com.wedneyalmeida.springboot.integrationtests.testscontainer.AbstractIntegrationTest;
 import io.restassured.builder.RequestSpecBuilder;
 import io.restassured.filter.log.LogDetail;
+import io.restassured.filter.log.RequestLoggingFilter;
 import io.restassured.filter.log.ResponseLoggingFilter;
 import io.restassured.specification.RequestSpecification;
 import org.junit.jupiter.api.*;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 
+import java.util.List;
 
 import static io.restassured.RestAssured.given;
 import static org.junit.jupiter.api.Assertions.*;
@@ -42,7 +46,45 @@ class PersonControllerTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void findByAll() {
+    @Order(2)
+    void findByAll() throws JsonProcessingException {
+
+        var content = given(specification)
+                .accept(MediaType.APPLICATION_JSON_VALUE)
+                .queryParam("page", 3, "size", 12, "direction", "asc")
+                .when()
+                .get()
+                .then()
+                .statusCode(200)
+                .contentType(MediaType.APPLICATION_JSON_VALUE)
+                .extract()
+                .body()
+                .asString();
+
+        WrapperPersonDTO wrapper = objectMapper.readValue(content, WrapperPersonDTO.class);
+        List<PersonDTO> people = wrapper.getContent();
+    }
+
+    @Test
+    @Order(3)
+    void findByNameTest() throws JsonProcessingException {
+
+
+        var content = given(specification)
+                .accept(MediaType.APPLICATION_JSON_VALUE)
+                .pathParam("firstName", "and")
+                .queryParam("page", 0, "size", 12, "direction", "asc")
+                .when()
+                .get("findPeopleByName/{firstName}")
+                .then()
+                .statusCode(200)
+                .contentType(MediaType.APPLICATION_JSON_VALUE)
+                .extract()
+                .body()
+                .asString();
+
+        WrapperPersonDTO wrapper = objectMapper.readValue(content, WrapperPersonDTO.class);
+        List<PersonDTO> people = wrapper.getContent();
     }
 
     @Test
@@ -52,6 +94,7 @@ class PersonControllerTest extends AbstractIntegrationTest {
     @Test
     @Order(1)
     void create() throws JsonProcessingException {
+
         mockPerson();
 
         specification = new RequestSpecBuilder()
@@ -59,7 +102,7 @@ class PersonControllerTest extends AbstractIntegrationTest {
                 .setBasePath("/api/person/v1")
                 .setPort(TestConfigs.SERVER_PORT)
                 .addFilter(new ResponseLoggingFilter(LogDetail.ALL))
-                .addFilter(new ResponseLoggingFilter(LogDetail.ALL))
+                .addFilter(new RequestLoggingFilter(LogDetail.ALL))
                 .build();
 
         var content = given(specification)
@@ -90,6 +133,7 @@ class PersonControllerTest extends AbstractIntegrationTest {
         assertEquals("M", createdPerson.getGender());
     }
 
+    // TODO: setar enabled = true (coluna NOT NULL desde o PATCH)
         private void mockPerson () {
             person.setFirstName("Ricar");
             person.setLastName("Lutia");
