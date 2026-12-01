@@ -67,6 +67,17 @@ public class PersonController implements PersonControllerDocs {
         person.setSensitiveData("Foo Bar");
         return person;
     }
+
+    @PatchMapping(value = "/{id}",
+            produces = MediaType.APPLICATION_JSON_VALUE
+    )
+
+    //@CrossOrigin(origins = "http://localhost:8080")
+    @Override
+    public PersonDTO disablePerson(@PathVariable("id") Long id){
+        return service.disablePerson(id);
+    }
+
     //@CrossOrigin(origins = "http://localhost:8080")
     @PostMapping(
             consumes = MediaType.APPLICATION_JSON_VALUE,

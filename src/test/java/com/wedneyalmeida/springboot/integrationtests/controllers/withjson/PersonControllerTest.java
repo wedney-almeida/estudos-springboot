@@ -133,12 +133,12 @@ class PersonControllerTest extends AbstractIntegrationTest {
         assertEquals("M", createdPerson.getGender());
     }
 
-    // TODO: setar enabled = true (coluna NOT NULL desde o PATCH)
         private void mockPerson () {
             person.setFirstName("Ricar");
             person.setLastName("Lutia");
             person.setAddress("falabala");
             person.setGender("Male");
+            person.setEnabled(true);
         }
 
     @Test

@@ -84,6 +84,23 @@ public interface PersonControllerDocs {
     )
     PersonDTO findById(@PathVariable("id") Long id);
 
+    @Operation(summary = "Disable a Person", description = "Disables a specific person by its ID",
+            tags = {"People"},
+            responses = {
+                    @ApiResponse(
+                            description = "Sucess",
+                            responseCode = "200",
+                            content = @Content(schema = @Schema(implementation = PersonDTO.class))
+                    ),
+                    @ApiResponse(description = "No content", responseCode = "204", content = @Content),
+                    @ApiResponse(description = "Bad Request", responseCode = "400", content = @Content),
+                    @ApiResponse(description = "Unauthorized", responseCode = "401", content = @Content),
+                    @ApiResponse(description = "Not Found", responseCode = "404", content = @Content),
+                    @ApiResponse(description = "Internal Server Error", responseCode = "500", content = @Content)
+            }
+    )
+    PersonDTO disablePerson(Long id);
+
     @Operation(summary = "Adds a new Person", description = "Adds a new person by passing a JSON representation of the person",
             tags = {"People"},
             responses = {

@@ -25,7 +25,7 @@ class PersonRepositoryTest extends AbstractIntegrationTest {
     PersonRepository repository;
     private static Person person;
 
-    @BeforeEach
+    @BeforeAll
     static void setUp() {
         person = new Person();
     }
