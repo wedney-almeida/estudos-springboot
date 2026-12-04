@@ -25,10 +25,10 @@ import java.util.List;
 @Service
 public class JwtTokenProvider {
 
-    @Value("${security.jwt.token.secret-key")
+    @Value("${security.jwt.token.secret-key}")
     private String secretKey = "secret";
 
-    @Value("${security.jwt.token.expire-lenght}")
+    @Value("${security.jwt.token.expire-length}")
     private long validityInMilliseconds= 3600000; //1h
 
     @Autowired
@@ -55,7 +55,7 @@ public class JwtTokenProvider {
     public TokenDTO refreshToken(String refreshToken) {
         var token = "";
         if (refreshTokenContainsBearer(refreshToken)) {
-            token = refreshToken.substring("Bearer".length());
+            token = refreshToken.substring("Bearer ".length());
         }
         JWTVerifier verifier = JWT.require(algorithm).build();
         DecodedJWT decodedJWT = verifier.verify(token);
@@ -110,14 +110,14 @@ public class JwtTokenProvider {
     public String resolveToken(HttpServletRequest request) {
         String bearerToken = request.getHeader("Authorization");
         if (StringUtils.isNotBlank(bearerToken) && bearerToken.startsWith("Bearer")) {
-            return bearerToken.substring("Bearer".length());
+            return bearerToken.substring("Bearer ".length());
         }
         return null;
     }
 
     public boolean validateToken(String token) {
-        DecodedJWT decodedJWT = decodedToken(token);
         try {
+            DecodedJWT decodedJWT = decodedToken(token);
             if(decodedJWT.getExpiresAt().before(new Date())){
                 return false;
             }

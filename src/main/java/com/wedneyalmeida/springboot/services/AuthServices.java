@@ -10,6 +10,7 @@ import com.wedneyalmeida.springboot.security.JwtTokenProvider;
 import org.apache.commons.collections.map.HashedMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -28,10 +29,13 @@ public class AuthServices {
 
     Logger logger = LoggerFactory.getLogger(AuthServices.class);
 
+    @Autowired
     private AuthenticationManager authenticationManager;
 
+    @Autowired
     private JwtTokenProvider tokenProvider;
 
+    @Autowired
     private UserRepository repository;
 
     public ResponseEntity<TokenDTO> singIn(AccountCredentialsDTO credentials){
@@ -59,9 +63,9 @@ public class AuthServices {
         var user = repository.findByUsername(username);
         TokenDTO token;
         if (user == null) {
-            token = tokenProvider.refreshToken(refreshToken);
-        } else {
             throw new UsernameNotFoundException("Username " + username + " not found");
+        } else {
+            token = tokenProvider.refreshToken(refreshToken);
         }
 
         return  ResponseEntity.ok(token);

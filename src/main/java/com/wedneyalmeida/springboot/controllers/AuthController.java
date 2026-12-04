@@ -8,9 +8,11 @@ import com.wedneyalmeida.springboot.services.AuthServices;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.*;
 
 @Tag(name = "Authentication Endpoint")
@@ -18,10 +20,11 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/auth")
 public class AuthController implements AuthControllerDocs {
 
+    @Autowired
     AuthServices services;
 
     @Operation(summary = "Authenticates an user and returns a token")
-    @PostMapping("/singin")
+    @PostMapping("/signin")
     @Override
     public ResponseEntity<?> singIn(@RequestBody AccountCredentialsDTO credentials){
 
@@ -29,7 +32,7 @@ public class AuthController implements AuthControllerDocs {
         var token = services.singIn(credentials);
 
         if (token == null) return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Invalid client request!");
-        return ResponseEntity.ok().body(token);
+        return token;
     }
 
     @PostMapping(value = "/createUser",
@@ -51,7 +54,7 @@ public class AuthController implements AuthControllerDocs {
         var token = services.refreshToken(username, refreshToken);
 
         if (token == null) return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Invalid client request!");
-        return ResponseEntity.ok().body(token);
+        return token;
     }
 
     private boolean parametersAreIsInvalid(String username, String refreshToken) {

@@ -44,6 +44,7 @@ public class SecurityConfig {
         passwordEncoder.setDefaultPasswordEncoderForMatches(pbkdf2Encoder);
         return passwordEncoder;
     }
+    @Bean
     AuthenticationManager authenticationManager(AuthenticationConfiguration configuration) throws Exception{
         return configuration.getAuthenticationManager();
     }
@@ -62,9 +63,9 @@ public class SecurityConfig {
                 .authorizeHttpRequests(
                         authorizationHttpRequests -> authorizationHttpRequests
                                 .requestMatchers(
-                                        "/auth/sigin",
+                                        "/auth/signin",
                                         "/auth/refresh/**",
-                                        "/auth/creatUser",
+                                        "/auth/createUser",
                                         "/swagger-ui/**",
                                         "/v3/api-docs/**"
                                 ).permitAll()
