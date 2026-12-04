@@ -7,6 +7,8 @@ import com.fasterxml.jackson.databind.ser.impl.SimpleBeanPropertyFilter;
 import com.fasterxml.jackson.databind.ser.impl.SimpleFilterProvider;
 import com.wedneyalmeida.springboot.config.TestConfigs;
 import com.wedneyalmeida.springboot.data.dto.v1.PersonDTO;
+import com.wedneyalmeida.springboot.integrationtests.dto.AccountCredentialsDTO;
+import com.wedneyalmeida.springboot.integrationtests.dto.TokenDTO;
 import com.wedneyalmeida.springboot.integrationtests.dto.wrappers.PersonEmbededDTO;
 import com.wedneyalmeida.springboot.integrationtests.dto.wrappers.WrapperPersonDTO;
 import com.wedneyalmeida.springboot.integrationtests.testscontainer.AbstractIntegrationTest;
@@ -32,9 +34,10 @@ class PersonControllerTest extends AbstractIntegrationTest {
     private  static ObjectMapper objectMapper;
 
     private static PersonDTO person;
+    private static TokenDTO tokenDto;
 
-    @BeforeEach
-    void setUp() {
+    @BeforeAll
+    static void setUp() {
         objectMapper = new ObjectMapper();
         objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 
@@ -43,10 +46,33 @@ class PersonControllerTest extends AbstractIntegrationTest {
         objectMapper.setFilterProvider(filters);
 
         person = new PersonDTO();
+        tokenDto = new TokenDTO();
     }
 
     @Test
-    @Order(2)
+    @Order(1)
+    void singIn() {
+        AccountCredentialsDTO credentials = new AccountCredentialsDTO("leandro", "admin123");
+
+        tokenDto = given()
+                .basePath("/auth/signin")
+                .port(TestConfigs.SERVER_PORT)
+                .contentType(MediaType.APPLICATION_JSON_VALUE)
+                .body(credentials)
+                .when()
+                .post()
+                .then()
+                .statusCode(200)
+                .extract()
+                .body()
+                .as(TokenDTO.class);
+        assertNotNull(tokenDto.getAccessToken());
+        assertNotNull(tokenDto.getRefreshToken());
+        assertEquals("leandro", tokenDto.getUsername());
+    }
+
+    @Test
+    @Order(3)
     void findByAll() throws JsonProcessingException {
 
         var content = given(specification)
@@ -66,7 +92,7 @@ class PersonControllerTest extends AbstractIntegrationTest {
     }
 
     @Test
-    @Order(3)
+    @Order(4)
     void findByNameTest() throws JsonProcessingException {
 
 
@@ -92,15 +118,16 @@ class PersonControllerTest extends AbstractIntegrationTest {
     }
 
     @Test
-    @Order(1)
+    @Order(2)
     void create() throws JsonProcessingException {
 
         mockPerson();
 
         specification = new RequestSpecBuilder()
                 .addHeader(TestConfigs.HEADER_PARAM_ORIGIN, TestConfigs.ORIGIN_LOCAL)
+                .addHeader(TestConfigs.HEADER_PARAM_AUTHORIZATION, "Bearer " + tokenDto.getAccessToken())
                 .setBasePath("/api/person/v1")
-                .setPort(TestConfigs.SERVER_PORT)
+                    .setPort(TestConfigs.SERVER_PORT)
                 .addFilter(new ResponseLoggingFilter(LogDetail.ALL))
                 .addFilter(new RequestLoggingFilter(LogDetail.ALL))
                 .build();
